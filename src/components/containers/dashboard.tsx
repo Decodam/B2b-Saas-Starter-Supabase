@@ -11,14 +11,14 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import React from "react";
-import { NavUser } from "./sidebar/nav-user";
+import { NavUser } from "@/components/sidebar/nav-user";
 
 type BreadcrumbItem = {
   label: string;
   href?: string;
 };
 
-export default async function Container({
+export default async function Dashboard({
   children,
   root = false,
   breadcrumbs = [],
