@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { DM_Sans, Instrument_Serif, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const fontSerif = DM_Serif_Display({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400"],
+const fontSerif = Playfair_Display({
+	variable: '--font-instrument',
+	subsets: ['latin'],
+	weight: '400',
+	style: ['italic', 'normal'],
 });
 
 const fontSans = DM_Sans({
@@ -14,7 +15,7 @@ const fontSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Fussor Studio",
+  title: "anagon Studio",
   description: "The easiest way for startups to capture user insights.",
 };
 

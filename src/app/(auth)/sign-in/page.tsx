@@ -6,7 +6,7 @@ import LoginFields from "./feilds";
 
 export default function LoginPage() {
   return (
-    <AuthLayout>
+    <>
       <section className="flex min-h-screen px-4 py-16 md:py-32">
         <form action="" className="max-w-92 m-auto h-fit w-full">
           <div className="p-6 space-y-6">
@@ -36,6 +36,6 @@ export default function LoginPage() {
           </p>
         </form>
       </section>
-    </AuthLayout>
+    </>
   );
 }

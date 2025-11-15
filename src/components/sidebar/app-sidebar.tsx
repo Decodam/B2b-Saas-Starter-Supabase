@@ -119,7 +119,7 @@ export function AppSidebar({
 
       <SidebarFooter>
         <div className="w-full text-center text-xs text-muted-foreground py-4">
-          insights powered by <Link href={"/"} className="font-semibold">fussor.ai</Link>
+          insights powered by <Link href={"/"} className="font-semibold">anagon.ai</Link>
         </div>
       </SidebarFooter>
     </Sidebar>

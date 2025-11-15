@@ -17,13 +17,13 @@ export default function AuthLayout({
             {/* 🌄 Background Image */}
             <img
               src="/auth-banner.jpg"    // ⭐ change this to your actual image
-              alt="Fussor Visual Banner"
+              alt="anagon Visual Banner"
               className="absolute inset-0 h-full w-full object-cover brightness-[0.85]"
             />
 
             {/* ✨ Overlay text */}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white bg-black/30 backdrop-blur-[1px]">
-              <h1 className="text-3xl font-semibold mb-3">Welcome to Fussor Studio</h1>
+              <h1 className="text-3xl font-semibold mb-3">Welcome to anagon Studio</h1>
               <p className="max-w-sm text-sm opacity-80 mx-auto">
                 The easiest way for startups to get user insights.
               </p>
