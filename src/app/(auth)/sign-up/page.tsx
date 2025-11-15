@@ -6,7 +6,7 @@ import SignupFields from "./feilds";
 
 export default function SignupPage() {
   return (
-    <>
+    <AuthLayout color={[0.3, 1, 0.9]}>
       <section className="flex min-h-screen px-4 py-16 md:py-32">
         <form action="" className="max-w-92 m-auto h-fit w-full">
           <div className="p-6 space-y-6">
@@ -20,11 +20,7 @@ export default function SignupPage() {
               <p>Welcome! Create an account to get started</p>
             </div>
 
-            <div className="space-y-6">
-              <SignupFields />
-
-              <Button className="w-full">Continue</Button>
-            </div>
+            <SignupFields />
           </div>
 
           <p className="text-accent-foreground text-center text-sm">
@@ -35,6 +31,6 @@ export default function SignupPage() {
           </p>
         </form>
       </section>
-    </>
+    </AuthLayout>
   );
 }
