@@ -6,13 +6,9 @@ import {
   SidebarHeader,
   SidebarContent,
   SidebarFooter,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
 } from "@/components/ui/sidebar";
 
 import { NavMain } from "@/components/sidebar/nav-main";
-import Logo from "@/components/logo";
 
 import {
   Home,
@@ -25,12 +21,12 @@ import {
   Settings,
   CreditCard,
   KeyRound,
-  ServerCog,
   BarChart3,
   ShieldCheck,
 } from "lucide-react";
 
 import Link from "next/link";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 // 🧁 Define roles
 export type UserRole = "ORG_USER" | "ORG_ADMIN" | "ORG_DEV";
@@ -69,9 +65,9 @@ export const navData = [
     sectionTitle: "Admin Panel",
     roles: ["ORG_ADMIN"],
     sectionLinks: [
-      { title: "Billing", url: "/billing", icon: CreditCard },
-      { title: "Role Management", url: "/roles", icon: ShieldCheck },
-      { title: "Workspace Settings", url: "/settings", icon: Settings },
+      { title: "Billing Management", url: "/billing", icon: CreditCard },
+      { title: "Team Access", url: "/team", icon: ShieldCheck },
+      { title: "Organization Settings", url: "/settings", icon: Settings },
     ],
   },
 
@@ -81,28 +77,35 @@ export const navData = [
     roles: ["ORG_ADMIN", "ORG_DEV"],
     sectionLinks: [
       { title: "API Keys", url: "/api-keys", icon: KeyRound },
-      { title: "Usage & Logs", url: "/usage", icon: BarChart3 },
+      { title: "Usage & Health", url: "/usage", icon: BarChart3 },
       { title: "Integration Guide", url: "/integration", icon: Code },
     ],
   },
 ];
 
+export const workspaces = [
+  {
+    name: "Acme Inc",
+    id: "Enterprise",
+  },
+  {
+    name: "Acme Corp.",
+    id: "Startup",
+  },
+  {
+    name: "Evil Corp.",
+    id: "Free",
+  },
+];
+
 export function AppSidebar({
-  role = "ORG_USER",
+  role = "ORG_ADMIN",
   ...props
 }: React.ComponentProps<typeof Sidebar> & { role?: UserRole }) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton className="hover:bg-sidebar" asChild>
-              <Link href="/">
-                <Logo />
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <WorkspaceSwitcher workspaces={workspaces} />
       </SidebarHeader>
 
       <SidebarContent>
@@ -119,7 +122,10 @@ export function AppSidebar({
 
       <SidebarFooter>
         <div className="w-full text-center text-xs text-muted-foreground py-4">
-          insights powered by <Link href={"/"} className="font-semibold">anagon.ai</Link>
+          insights powered by{" "}
+          <Link href={"/"} className="font-semibold">
+            anagon.ai
+          </Link>
         </div>
       </SidebarFooter>
     </Sidebar>
