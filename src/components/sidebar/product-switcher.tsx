@@ -20,18 +20,18 @@ import {
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
-export function WorkspaceSwitcher({
-  workspaces,
+export function ProductSwitcher({
+  products,
 }: {
-  workspaces: {
+  products: {
     name: string
     id: string
   }[]
 }) {
   const { isMobile } = useSidebar()
-  const [activeWorkspace, setActiveWorkspace] = React.useState(workspaces[0])
+  const [activeProduct, setActiveProduct] = React.useState(products[0])
 
-  if (!activeWorkspace) return null
+  if (!activeProduct) return null
 
   // ✨ Extract first letter for fallback
   const getInitial = (name: string) => name.trim().charAt(0).toUpperCase()
@@ -48,13 +48,13 @@ export function WorkspaceSwitcher({
               {/* Avatar instead of icon */}
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarFallback className="rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  {getInitial(activeWorkspace.name)}
+                  {getInitial(activeProduct.name)}
                 </AvatarFallback>
               </Avatar>
 
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeWorkspace.name}</span>
-                <span className="truncate text-xs">Workspace</span>
+                <span className="truncate font-medium">{activeProduct.name}</span>
+                <span className="truncate text-xs">Product</span>
               </div>
 
               <ChevronsUpDown className="ml-auto" />
@@ -68,22 +68,22 @@ export function WorkspaceSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Workspaces
+              Products
             </DropdownMenuLabel>
 
-            {workspaces.map((workspace, index) => (
+            {products.map((product, index) => (
               <DropdownMenuItem
-                key={workspace.name}
-                onClick={() => setActiveWorkspace(workspace)}
+                key={product.name}
+                onClick={() => setActiveProduct(product)}
                 className="gap-2 p-2"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarFallback className="rounded-lg">
-                    {getInitial(workspace.name)}
+                    {getInitial(product.name)}
                   </AvatarFallback>
                 </Avatar>
 
-                {workspace.name}
+                {product.name}
 
                 <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
@@ -97,7 +97,7 @@ export function WorkspaceSwitcher({
                   <Plus className="h-4 w-4 opacity-70" />
                 </AvatarFallback>
               </Avatar>
-              <div className="text-muted-foreground font-medium">Add workspace</div>
+              <div className="text-muted-foreground font-medium">Add product</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

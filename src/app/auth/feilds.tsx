@@ -54,6 +54,7 @@ export default function LoginFields() {
     });
 
     if (error) {
+      console.log("error", error)
       setErrorMsg("Couldn't send login code. Try again.");
       setLoading(false);
       return;

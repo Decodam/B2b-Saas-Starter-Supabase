@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 
 import Link from "next/link";
-import { WorkspaceSwitcher } from "./workspace-switcher";
+import { ProductSwitcher } from "@/components/sidebar/product-switcher";
 import { OrgRole } from "@/types/supa.types";
 
 
@@ -82,7 +82,7 @@ export const navData = [
   },
 ];
 
-export const workspaces = [
+export const products = [
   {
     name: "Acme Inc",
     id: "Enterprise",
@@ -104,7 +104,7 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
-        <WorkspaceSwitcher workspaces={workspaces} />
+        <ProductSwitcher products={products} />
       </SidebarHeader>
 
       <SidebarContent>
