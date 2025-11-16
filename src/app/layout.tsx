@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/bits/theme-provider";
 
 const fontSerif = Playfair_Display({
-	variable: '--font-instrument',
-	subsets: ['latin'],
-	weight: '400',
-	style: ['italic', 'normal'],
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic", "normal"],
 });
 
 const fontSans = DM_Sans({
@@ -29,7 +30,14 @@ export default function RootLayout({
       <body
         className={`${fontSerif.variable} ${fontSans.variable} antialiased`}
       >
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

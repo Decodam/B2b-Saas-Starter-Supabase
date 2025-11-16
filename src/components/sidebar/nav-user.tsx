@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { HelpCircle, LogOut, User } from "lucide-react";
 import clsx from "clsx";
+import { DropdownModeToggle } from "../bits/custom-theme-togglers";
 
 export function NavUser({
   user,
@@ -84,6 +85,7 @@ export function NavUser({
             <User />
             Your Account
           </DropdownMenuItem>
+          <DropdownModeToggle />
           <DropdownMenuItem>
             <HelpCircle />
             Contact Support
@@ -93,8 +95,8 @@ export function NavUser({
         <DropdownMenuSeparator />
 
         <DropdownMenuItem>
-          <LogOut />
-          Log out
+          <LogOut className="text-destructive" />
+          <span className="text-destructive">Log out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
