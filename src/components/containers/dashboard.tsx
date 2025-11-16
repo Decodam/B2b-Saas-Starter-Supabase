@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import React from "react";
 import { NavUser } from "@/components/sidebar/nav-user";
+import { Profile } from "@/types/supa.types";
 
 type BreadcrumbItem = {
   label: string;
@@ -21,16 +22,18 @@ type BreadcrumbItem = {
 export default async function Dashboard({
   children,
   root = false,
+  user,
   breadcrumbs = [],
 }: {
   children: React.ReactNode;
   root?: boolean;
+  user?: Profile;
   breadcrumbs?: BreadcrumbItem[];
 }) {
-  const user = {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+  const filteredUser = {
+    name: user?.firstname || "User",
+    email: user?.company_domain || "@example.com",
+    avatar: user?.avatar_url || null,
   };
 
   return (
@@ -78,10 +81,10 @@ export default async function Dashboard({
             </div>
           </div>
           <div className="md:hidden flex">
-            <NavUser user={user} />
+            <NavUser user={filteredUser} />
           </div>
           <div className="hidden md:flex">
-            <NavUser user={user} showDetails />
+            <NavUser user={filteredUser} showDetails />
           </div>
         </header>
 

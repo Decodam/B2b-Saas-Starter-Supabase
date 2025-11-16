@@ -1,27 +1,33 @@
 import AuthLayout from "@/components/containers/auth";
 import Logo from "@/components/logo";
-import { getUser } from "@/services/user/utils";
 import Link from "next/link";
+import { getUser } from "@/services/user/utils";
+import OnboardingFields from "./feilds";
+import { redirect } from "next/navigation";
 
 export default async function OnboardingPage() {
-  const { onboarded } = await getUser();
+  const { user } = await getUser({ doNotRedirectToOnboarding: true });
+
+  if (!user) {
+    return redirect("/auth");
+  }
 
   return (
     <AuthLayout color={[0.9, 0.8, 0.2]}>
       <section className="flex min-h-screen px-4 py-16 md:py-32">
-        <div className="max-w-92 m-auto h-fit w-full">
-          <div className="p-6 space-y-6">
-            <div className="mb-12">
-              <Link href="/" aria-label="go home">
-                <Logo />
-              </Link>
-            </div>
+        <div className="max-w-96 m-auto w-full space-y-8">
+          <div className="mb-8">
+            <Link href="/">
+              <Logo />
+            </Link>
+          </div>
 
             <h1 className="mb-1 mt-4 text-xl font-semibold">
-              Continue with Email
+              Profile Setup
             </h1>
-            <p>Enter your company email to get a login code.</p>
-          </div>
+            <p>Let&apos;s finish your onboarding.</p>
+
+          <OnboardingFields user={user} />
         </div>
       </section>
     </AuthLayout>

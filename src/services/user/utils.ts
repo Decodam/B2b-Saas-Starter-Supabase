@@ -3,56 +3,99 @@
 import { createSupaServer } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-export async function getUser() {
+import type {
+  FullUser,
+  Profile,
+  Membership,
+  OrgRole,
+  Organization,
+} from "@/types/supa.types";
+
+export async function getUser(
+  opts: { doNotRedirectToOnboarding?: boolean } = {}
+): Promise<FullUser> {
+  const { doNotRedirectToOnboarding = false } = opts;
   const supabase = await createSupaServer();
 
-  // 1) AUTH USER
+  // ====================================================
+  // 1) AUTH USER — MUST EXIST
+  // ====================================================
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // If user doesn't exist → force redirect to auth
-  if (!user) {
-    redirect("/auth");
-  }
+  if (!user) redirect("/auth");
 
+  const authUser = {
+    id: user.id,
+    email: user.email!,
+  };
+
+  // ====================================================
   // 2) PROFILE
-  const { data: profile, error: profileErr } = await supabase
+  // ====================================================
+  const { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .single();
+    .single<Profile>();
 
-  if (profileErr) {
-    console.error("PROFILE ERROR:", profileErr);
+  // attach email to profile
+  if (profile) {
+    profile.email = user.email ?? undefined;
+
+    // signed avatar URL
+    if (profile.avatar_url) {
+      const { data: signed } = await supabase.storage
+        .from("avatars")
+        .createSignedUrl(profile.avatar_url, 60 * 60); // valid for 1h
+
+      profile.avatar_signed_url = signed?.signedUrl ?? null;
+    }
   }
 
-  // If user exists but NOT onboarded → force onboarding
-  if (profile && profile.onboarded === false) {
+  // onboarding redirect
+  if (profile && profile.onboarded === false && !doNotRedirectToOnboarding) {
     redirect("/onboarding");
   }
 
-  // 3) ORG MEMBERSHIP (may not exist)
-  const { data: orgMember, error: memberErr } = await supabase
+  // ====================================================
+  // 3) ORG MEMBERSHIP
+  // ====================================================
+  const { data: orgMember } = await supabase
     .from("organization_members")
     .select("role, organizations:org_id(*)")
     .eq("user_id", user.id)
-    .maybeSingle();
+    .maybeSingle<Membership>();
 
-  if (memberErr) {
-    console.error("ORG MEMBER ERROR:", memberErr);
+  let org: Organization | null = null;
+  let role: OrgRole = null;
+
+  if (orgMember) {
+    org = orgMember.organizations;
+    role = orgMember.role;
+
+    // add signed org logo URL
+    if (org?.org_logo_url) {
+      const { data: signedLogo } = await supabase.storage
+        .from("org-logos")
+        .createSignedUrl(org.org_logo_url, 60 * 60);
+
+      org.org_logo_signed_url = signedLogo?.signedUrl ?? null;
+    }
   }
 
-  const result = {
-    user,
-    profile,
-    org: orgMember?.organizations ?? null,
+  console.log(profile, orgMember);
+
+  // ====================================================
+  // 4) FINAL RETURN
+  // ====================================================
+  return {
+    user: authUser,
+    profile: profile ?? null,
+    org,
     membership: orgMember ?? null,
-    role: orgMember?.role ?? null,
+    role,
     onboarded: profile?.onboarded ?? false,
   };
-
-  console.log("DEBUG:", result);
-
-  return result;
 }
