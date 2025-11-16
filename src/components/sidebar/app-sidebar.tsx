@@ -27,9 +27,8 @@ import {
 
 import Link from "next/link";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+import { OrgRole } from "@/types/supa.types";
 
-// 🧁 Define roles
-export type UserRole = "ORG_USER" | "ORG_ADMIN" | "ORG_DEV";
 
 // 🧩 Shared navData with role-based access
 export const navData = [
@@ -101,7 +100,7 @@ export const workspaces = [
 export function AppSidebar({
   role = "ORG_ADMIN",
   ...props
-}: React.ComponentProps<typeof Sidebar> & { role?: UserRole }) {
+}: React.ComponentProps<typeof Sidebar> & { role?: OrgRole }) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

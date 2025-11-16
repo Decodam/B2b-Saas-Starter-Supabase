@@ -12,33 +12,49 @@ import {
 } from "@/components/ui/breadcrumb";
 import React from "react";
 import { NavUser } from "@/components/sidebar/nav-user";
-import { Profile } from "@/types/supa.types";
+import { OrgRole, Profile } from "@/types/supa.types";
 
 type BreadcrumbItem = {
   label: string;
   href?: string;
 };
 
+function formatRole(role?: string | null): string {
+  if (!role) return "visitor";
+
+  const map: Record<string, string> = {
+    ORG_ADMIN: "admin",
+    ORG_DEV: "developer",
+    ORG_USER: "member",
+    ORG_WAIT: "pending",
+  };
+
+  return map[role] || "visitor";
+}
+
 export default async function Dashboard({
   children,
   root = false,
   user,
+  role,
   breadcrumbs = [],
 }: {
   children: React.ReactNode;
   root?: boolean;
   user?: Profile;
+  role?: OrgRole;
   breadcrumbs?: BreadcrumbItem[];
 }) {
   const filteredUser = {
     name: user?.firstname || "User",
-    email: user?.company_domain || "@example.com",
-    avatar: user?.avatar_url || null,
+    email: user?.email || "visitor",
+    role: formatRole(role),
+    avatar: user?.avatar_signed_url || null,
   };
 
   return (
     <SidebarProvider>
-      <AppSidebar variant="floating" />
+      <AppSidebar role={role} variant="floating" />
       <SidebarInset
         style={{ height: "calc(100svh - 16px)" }}
         className="flex flex-col overflow-hidden"

@@ -15,87 +15,138 @@ export async function getUser(
   opts: { doNotRedirectToOnboarding?: boolean } = {}
 ): Promise<FullUser> {
   const { doNotRedirectToOnboarding = false } = opts;
+
   const supabase = await createSupaServer();
 
-  // ====================================================
-  // 1) AUTH USER — MUST EXIST
-  // ====================================================
+  // 1) AUTH USER
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/auth");
+  if (!user) {
+    redirect("/auth");
+  }
 
-  const authUser = {
-    id: user.id,
-    email: user.email!,
-  };
-
-  // ====================================================
   // 2) PROFILE
-  // ====================================================
-  const { data: profile } = await supabase
+  const { data: rawProfile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single<Profile>();
 
-  // attach email to profile
-  if (profile) {
-    profile.email = user.email ?? undefined;
-
-    // signed avatar URL
-    if (profile.avatar_url) {
-      const { data: signed } = await supabase.storage
-        .from("avatars")
-        .createSignedUrl(profile.avatar_url, 60 * 60); // valid for 1h
-
-      profile.avatar_signed_url = signed?.signedUrl ?? null;
-    }
-  }
-
-  // onboarding redirect
-  if (profile && profile.onboarded === false && !doNotRedirectToOnboarding) {
+  // redirect to onboarding when needed (unless explicitly disabled)
+  if (rawProfile && rawProfile.onboarded === false && !doNotRedirectToOnboarding) {
     redirect("/onboarding");
   }
 
-  // ====================================================
   // 3) ORG MEMBERSHIP
-  // ====================================================
   const { data: orgMember } = await supabase
     .from("organization_members")
     .select("role, organizations:org_id(*)")
     .eq("user_id", user.id)
     .maybeSingle<Membership>();
 
-  let org: Organization | null = null;
-  let role: OrgRole = null;
+  // ---------------------------
+  // 4) Generate signed URLs
+  // ---------------------------
 
-  if (orgMember) {
-    org = orgMember.organizations;
-    role = orgMember.role;
+  // helper to normalize path from URL or raw path
+  const stripBucketPrefix = (value: string | null, bucket: string): string | null => {
+    if (!value) return null;
 
-    // add signed org logo URL
-    if (org?.org_logo_url) {
-      const { data: signedLogo } = await supabase.storage
-        .from("org-logos")
-        .createSignedUrl(org.org_logo_url, 60 * 60);
+    // if it's a full URL, grab the part after /{bucket}/
+    const marker = `/${bucket}/`;
+    const idx = value.indexOf(marker);
 
-      org.org_logo_signed_url = signedLogo?.signedUrl ?? null;
+    if (idx !== -1) {
+      return value.slice(idx + marker.length);
+    }
+
+    // otherwise assume it's already an object path
+    return value;
+  };
+
+  // avatar signed URL
+  let avatar_signed_url: string | null = null;
+
+  if (rawProfile?.avatar_url) {
+    const objectPath = stripBucketPrefix(rawProfile.avatar_url, "avatars");
+    if (objectPath) {
+      const { data: signedAvatar, error: avatarErr } =
+        await supabase.storage.from("avatars").createSignedUrl(objectPath, 60 * 60); // 1 hour
+
+      if (!avatarErr) {
+        avatar_signed_url = signedAvatar?.signedUrl ?? null;
+      } else {
+        console.error("Avatar signed URL error:", avatarErr);
+      }
     }
   }
 
-  console.log(profile, orgMember);
+  // org logo signed URL
+  let orgWithSigned: Organization | null = null;
 
-  // ====================================================
-  // 4) FINAL RETURN
-  // ====================================================
-  return {
-    user: authUser,
-    profile: profile ?? null,
-    org,
+  if (orgMember?.organizations) {
+    const org = orgMember.organizations;
+
+    let logo_signed_url: string | null = null;
+
+    if (org.org_logo_url) {
+      const objectPath = stripBucketPrefix(org.org_logo_url, "org-logos");
+      if (objectPath) {
+        const { data: signedLogo, error: logoErr } =
+          await supabase.storage.from("org-logos").createSignedUrl(
+            objectPath,
+            60 * 60
+          );
+
+        if (!logoErr) {
+          logo_signed_url = signedLogo?.signedUrl ?? null;
+        } else {
+          console.error("Org logo signed URL error:", logoErr);
+        }
+      }
+    }
+
+    orgWithSigned = {
+      ...org,
+      logo_signed_url,
+    };
+  }
+
+  // ---------------------------
+  // 5) Final shaped result
+  // ---------------------------
+
+  const profile: Profile | null = rawProfile
+    ? {
+        ...rawProfile,
+        email: user.email ?? null,
+        avatar_signed_url,
+      }
+    : null;
+
+  const result: FullUser = {
+    user: {
+      id: user.id,
+      email: user.email ?? undefined,
+    },
+    profile,
+    org: orgWithSigned,
     membership: orgMember ?? null,
-    role,
-    onboarded: profile?.onboarded ?? false,
+    role: (orgMember?.role as OrgRole) ?? null,
+    onboarded: rawProfile?.onboarded ?? false,
   };
+
+  return result;
+}
+
+
+export async function logout() {
+  const supabase = await createSupaServer();
+
+  // invalidate session
+  await supabase.auth.signOut();
+
+  redirect("/auth");
 }

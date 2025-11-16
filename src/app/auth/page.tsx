@@ -15,11 +15,6 @@ export default function AuthPage() {
               </Link>
             </div>
 
-            <h1 className="mb-1 mt-4 text-xl font-semibold">
-              Continue with Email
-            </h1>
-            <p>Enter your company email to get a login code.</p>
-
             <LoginFields />
           </div>
         </div>

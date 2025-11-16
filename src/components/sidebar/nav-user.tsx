@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { HelpCircle, LogOut, User } from "lucide-react";
 import clsx from "clsx";
 import { DropdownModeToggle } from "../bits/custom-theme-togglers";
+import { logout } from "@/services/user/utils";
 
 export function NavUser({
   user,
@@ -20,6 +21,7 @@ export function NavUser({
   user: {
     name: string;
     email: string;
+    role: string;
     avatar: string | null;
   };
   showDetails?: boolean;
@@ -36,18 +38,16 @@ export function NavUser({
               : "h-10 w-10 p-0 rounded-xl flex items-center justify-center" // perfectly centered icon button
           )}
         >
-          <Avatar className="h-8 w-8 rounded-lg grayscale">
+          <Avatar className="h-8 w-8 rounded-lg">
             <AvatarImage src={user.avatar || ""} alt={user.name} />
-            <AvatarFallback className="rounded-lg">
-              CN
-            </AvatarFallback>
+            <AvatarFallback className="rounded-lg">CN</AvatarFallback>
           </Avatar>
 
           {showDetails && (
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">{user.name}</span>
               <span className="text-muted-foreground truncate text-xs">
-                {user.email}
+                {user.role}
               </span>
             </div>
           )}
@@ -94,10 +94,14 @@ export function NavUser({
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem>
-          <LogOut className="text-destructive" />
-          <span className="text-destructive">Log out</span>
-        </DropdownMenuItem>
+        <form action={logout}>
+          <DropdownMenuItem asChild>
+            <button className="w-full" type="submit">
+              <LogOut className="text-destructive" />
+              <span className="text-destructive">Log out</span>
+            </button>
+          </DropdownMenuItem>
+        </form>
       </DropdownMenuContent>
     </DropdownMenu>
   );

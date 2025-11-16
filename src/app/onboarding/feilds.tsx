@@ -23,7 +23,7 @@ export default function OnboardingFields({ user }: { user: AuthUser }) {
 
   async function uploadAvatar(file: File) {
     const ext = file.name.split(".").pop();
-    const path = `${user.id}.${ext}`;
+    const path = `${user.id}.${ext}`; // we store THIS in DB
 
     const { error } = await supabase.storage
       .from("avatars")
@@ -31,11 +31,8 @@ export default function OnboardingFields({ user }: { user: AuthUser }) {
 
     if (error) throw error;
 
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from("avatars").getPublicUrl(path);
-
-    return publicUrl;
+    // store path, not publicUrl
+    return path;
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -86,12 +83,20 @@ export default function OnboardingFields({ user }: { user: AuthUser }) {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label>First name</Label>
-          <Input required value={firstname} onChange={(e) => setFirstname(e.target.value)} />
+          <Input
+            required
+            value={firstname}
+            onChange={(e) => setFirstname(e.target.value)}
+          />
         </div>
 
         <div className="space-y-2">
           <Label>Last name</Label>
-          <Input required value={lastname} onChange={(e) => setLastname(e.target.value)} />
+          <Input
+            required
+            value={lastname}
+            onChange={(e) => setLastname(e.target.value)}
+          />
         </div>
       </div>
 
@@ -125,7 +130,9 @@ export default function OnboardingFields({ user }: { user: AuthUser }) {
             )}
           </div>
 
-          <div className="text-sm text-muted-foreground">Upload your profile photo</div>
+          <div className="text-sm text-muted-foreground">
+            Upload your profile photo
+          </div>
 
           <input
             type="file"
@@ -137,7 +144,9 @@ export default function OnboardingFields({ user }: { user: AuthUser }) {
       </div>
 
       {/* Error */}
-      {errorMsg && <p className="text-sm text-destructive text-center">{errorMsg}</p>}
+      {errorMsg && (
+        <p className="text-sm text-destructive text-center">{errorMsg}</p>
+      )}
 
       {/* Submit */}
       <Button type="submit" className="w-full" disabled={loading}>
