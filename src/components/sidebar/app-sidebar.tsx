@@ -92,7 +92,6 @@ export function AppSidebar({
   products: OrgProduct[];
   activeId?: string | null;
 }) {
-  console.log("ACTIVEID: ", activeId)
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

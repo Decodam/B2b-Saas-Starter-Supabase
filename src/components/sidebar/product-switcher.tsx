@@ -48,7 +48,7 @@ export function ProductSwitcher({
 
     const match = products.find((p) => p.id === activeId);
     setActiveProductLocal(match ?? firstProduct);
-  }, [activeId, products]);
+  }, [activeId, firstProduct, products]);
 
 
   // no products
