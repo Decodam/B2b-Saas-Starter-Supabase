@@ -29,7 +29,6 @@ import Link from "next/link";
 import { ProductSwitcher } from "@/components/sidebar/product-switcher";
 import { OrgProduct, OrgRole } from "@/types/supa.types";
 
-
 // 🧩 Shared navData with role-based access
 export const navData = [
   {
@@ -82,26 +81,15 @@ export const navData = [
   },
 ];
 
-export const products = [
-  {
-    name: "Acme Inc",
-    id: "Enterprise",
-  },
-  {
-    name: "Acme Corp.",
-    id: "Startup",
-  },
-  {
-    name: "Evil Corp.",
-    id: "Free",
-  },
-];
 
 export function AppSidebar({
   role = "ORG_ADMIN",
   products,
   ...props
-}: React.ComponentProps<typeof Sidebar> & { role?: OrgRole; products: OrgProduct[] }) {
+}: React.ComponentProps<typeof Sidebar> & {
+  role?: OrgRole;
+  products: OrgProduct[];
+}) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

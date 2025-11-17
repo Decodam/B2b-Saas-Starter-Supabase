@@ -27,7 +27,7 @@ export default function NotFoundPage() {
           </EmptyTitle>
 
           <EmptyDescription className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Looks like you wandered off the map, babe. This page doesn’t exist —
+            Looks like you wandered off the map. This page doesn’t exist —
             or it moved somewhere new.
           </EmptyDescription>
         </EmptyHeader>

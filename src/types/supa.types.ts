@@ -1,46 +1,49 @@
 // ---------------------------
+// ORG PRODUCT
+// ---------------------------
+export type OrgProduct = {
+  id: string
+  created_at: string
+  product_name: string
+  product_description: string | null
+  org_id: string
+}
+
+// ---------------------------
 // PROFILE
 // ---------------------------
 export type Profile = {
-  id: string;
-  updated_at: string;
-  firstname: string | null;
-  lastname: string | null;
-  avatar_url: string | null;
-  job_title: string | null;
-  company_domain: string | null;
-  onboarded: boolean;
+  id: string
+  updated_at: string
+  firstname: string | null
+  lastname: string | null
+  avatar_url: string | null
+  job_title: string | null
+  company_domain: string | null
+  onboarded: boolean
 
-  email: string | null;
-  avatar_signed_url: string | null;
-};
+  // new:
+  active_product_id: string | null
+
+  email: string | null
+  avatar_signed_url: string | null
+}
 
 // ---------------------------
 // ORGANIZATION
 // ---------------------------
 export type Organization = {
-  id: string;
-  created_at: string;
-  org_name: string;
-  org_domain: string;
-  org_url: string | null;
+  id: string
+  created_at: string
+  org_name: string
+  org_domain: string
+  org_url: string | null
 
-  org_logo_url: string | null;
-  logo_signed_url: string | null;
+  org_logo_url: string | null
+  logo_signed_url: string | null
 
-  products?: OrgProduct[]; // ⭐ added
-};
-
-// ---------------------------
-// ORG PRODUCT
-// ---------------------------
-export type OrgProduct = {
-  id: string;
-  created_at: string;
-  product_name: string;
-  product_description: string | null;
-  org_id: string;
-};
+  products: OrgProduct[]
+}
 
 // ---------------------------
 // ROLES
@@ -79,6 +82,9 @@ export type FullUser = {
 
   onboarded: boolean;
 
-  __redirect__?: string; // optional
-  restricted?: boolean; // used by protect()
+  activeProduct?: OrgProduct | null;
+
+  __redirect__?: string;
+  restricted?: boolean;
 };
+
