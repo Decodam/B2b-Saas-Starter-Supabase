@@ -51,32 +51,7 @@ export function ProductSwitcher({
     const match = products.find((p) => p.id === activeId);
     setActiveProductLocal(match ?? firstProduct);
   }, [activeId, firstProduct, products]);
-
-  // ----------------------------------------------------
-  // ⭐ KEYBOARD SHORTCUTS → Cmd+1, Cmd+2, Cmd+3, ...
-  // ----------------------------------------------------
-  React.useEffect(() => {
-    function handleKey(e: KeyboardEvent) {
-      // ⌘ + number
-      if (!e.metaKey) return;
-
-      const n = Number(e.key);
-      if (!n || n < 1 || n > products.length) return;
-
-      const product = products[n - 1];
-      if (!product) return;
-
-      // server + local update
-      setActiveProduct(product.id);
-      setActiveProductLocal(product);
-
-      toast.success(`Switched to ${product.product_name}`);
-    }
-
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [products]);
-
+  
   // ----------------------------------------------------
   // UI WHEN NO PRODUCTS EXIST
   // ----------------------------------------------------
