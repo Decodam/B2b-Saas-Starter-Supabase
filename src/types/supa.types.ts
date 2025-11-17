@@ -21,7 +21,7 @@ export type Organization = {
   logo_signed_url: string | null;     // 🔹 added (computed)
 };
 
-export type OrgRole = "ORG_ADMIN" | "ORG_USER" | "ORG_DEV";
+export type OrgRole = "ORG_ADMIN" | "ORG_USER" | "ORG_DEV" | "ORG_WAIT";
 
 export type Membership = {
   role: OrgRole;
@@ -40,4 +40,5 @@ export type FullUser = {
   membership: Membership | null;
   role: OrgRole | null;
   onboarded: boolean;
+  __redirect__: string;
 };

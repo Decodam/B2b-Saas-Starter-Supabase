@@ -1,16 +1,12 @@
 import Dashboard from "@/components/containers/dashboard";
-import { getUser } from "@/services/user/utils";
+import { protect } from "@/services/user/protect";
 
 export default async function DashboardPage() {
-  const { user, profile, role } = await getUser();
-
-  if (!user || !profile || !role) {
-    return <div>Loading...</div>;
-  }
+  const auth = await protect({ deny: ["ORG_USER"] });
 
   return (
-    <Dashboard user={profile} role={role} root breadcrumbs={[{ label: "Home" }]}>
-      <div>Welcome {profile?.firstname} {user?.id}</div>;
+    <Dashboard auth={auth} root breadcrumbs={[{ label: "Home" }]}>
+      <div>Hello {auth.profile?.firstname}</div>
     </Dashboard>
   );
 }
