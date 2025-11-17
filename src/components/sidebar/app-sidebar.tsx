@@ -81,19 +81,22 @@ export const navData = [
   },
 ];
 
-
 export function AppSidebar({
   role = "ORG_ADMIN",
   products,
+  activeId,
+
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   role?: OrgRole;
   products: OrgProduct[];
+  activeId?: string | null;
 }) {
+  console.log("ACTIVEID: ", activeId)
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
-        <ProductSwitcher products={products} />
+        <ProductSwitcher activeId={activeId ?? null} products={products} />
       </SidebarHeader>
 
       <SidebarContent>
@@ -101,6 +104,7 @@ export function AppSidebar({
           .filter((group) => group.roles.includes(role))
           .map((group) => (
             <NavMain
+              activeId={activeId ?? null}
               key={group.sectionTitle || "root"}
               title={group.sectionTitle}
               items={group.sectionLinks}

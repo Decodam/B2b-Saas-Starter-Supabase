@@ -19,8 +19,23 @@ export interface NavItem {
   icon?: LucideIcon;
 }
 
-export function NavMain({ title, items }: { title?: string | null; items: NavItem[] }) {
+export function NavMain({
+  title,
+  items,
+  activeId,
+}: {
+  title?: string | null;
+  items: NavItem[];
+  activeId: string | null;
+}) {
   const pathname = usePathname();
+
+  // 🔥 function to prepend product scope
+  const scoped = (url: string) => {
+    if (!activeId) return url; // fallback
+    if (url === "/") return `/${activeId}/home`;
+    return `/${activeId}${url}`;
+  };
 
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
@@ -28,11 +43,10 @@ export function NavMain({ title, items }: { title?: string | null; items: NavIte
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
-            // 🧩 smarter matching
-            const isRoot = item.url === "/";
-            const isActive = isRoot
-              ? pathname === "/" // only highlight home if *exactly* "/"
-              : pathname?.startsWith(item.url);
+            const fullUrl = scoped(item.url);
+
+            // better matching:
+            const isActive = pathname?.startsWith(fullUrl);
 
             return (
               <SidebarMenuItem key={item.title}>
@@ -46,7 +60,7 @@ export function NavMain({ title, items }: { title?: string | null; items: NavIte
                       : "hover:bg-accent hover:text-accent-foreground"
                   )}
                 >
-                  <Link href={item.url}>
+                  <Link href={fullUrl}>
                     {item.icon && (
                       <item.icon className="ml-2 h-4 w-4 shrink-0" />
                     )}

@@ -1,35 +1,58 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { ChevronsUpDown, Plus } from "lucide-react"
+import * as React from "react";
+import { ChevronsUpDown, Plus } from "lucide-react";
 import {
   DropdownMenu,
+  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuShortcut,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { OrgProduct } from "@/types/supa.types"
+} from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { OrgProduct } from "@/types/supa.types";
+import { setActiveProduct } from "@/services/user/product";
 
-export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
-  const { isMobile } = useSidebar()
+export function ProductSwitcher({
+  products,
+  activeId,
+}: {
+  products: OrgProduct[];
+  activeId: string | null;
+}) {
+  const { isMobile } = useSidebar();
 
-  // 🛟 SAFE INITIAL STATE (null instead of products[0])
-  const [activeProduct, setActiveProduct] = React.useState<OrgProduct | null>(
-    products?.[0] ?? null
-  )
+  const firstProduct = products[0] ?? null;
 
-  // 🔥 If no products → show “Add Product” instead of blowing up
-  if (!products || products.length === 0) {
+  const [activeProduct, setActiveProductLocal] =
+    React.useState<OrgProduct | null>(null);
+
+  // 🧠 1) On mount → ensure there *is* an active product
+  React.useEffect(() => {
+    if (!firstProduct) return;
+
+    if (!activeId) {
+      // update server then set local
+      setActiveProduct(firstProduct.id);
+      setActiveProductLocal(firstProduct);
+      return;
+    }
+
+    const match = products.find((p) => p.id === activeId);
+    setActiveProductLocal(match ?? firstProduct);
+  }, [activeId, products]);
+
+
+  // no products
+  if (!firstProduct) {
     return (
       <SidebarMenu>
         <SidebarMenuItem>
@@ -43,11 +66,10 @@ export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
-    )
+    );
   }
 
-  // ✨ Extract first letter
-  const getInitial = (name: string) => name.trim().charAt(0).toUpperCase()
+  const getInitial = (name: string) => name.trim().charAt(0).toUpperCase();
 
   return (
     <SidebarMenu>
@@ -56,17 +78,17 @@ export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="data-[state=open]:bg-sidebar-accent"
             >
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarFallback className="rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  {getInitial(activeProduct!.product_name)}
+                  {getInitial(activeProduct?.product_name ?? "")}
                 </AvatarFallback>
               </Avatar>
 
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-left text-sm">
                 <span className="truncate font-medium">
-                  {activeProduct!.product_name}
+                  {activeProduct?.product_name}
                 </span>
                 <span className="truncate text-xs">Product</span>
               </div>
@@ -88,13 +110,14 @@ export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
             {products.map((product, index) => (
               <DropdownMenuItem
                 key={product.id}
-                onClick={() => setActiveProduct(product)}
+                onClick={async () => {
+                  setActiveProduct(product.id); // server update
+                  setActiveProductLocal(product); // client update
+                }}
                 className="gap-2 p-2"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarFallback className="rounded-lg">
-                    {getInitial(product.product_name)}
-                  </AvatarFallback>
+                  <AvatarFallback>{getInitial(product.product_name)}</AvatarFallback>
                 </Avatar>
 
                 {product.product_name}
@@ -111,13 +134,11 @@ export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
                   <Plus className="h-4 w-4 opacity-70" />
                 </AvatarFallback>
               </Avatar>
-              <div className="text-muted-foreground font-medium">
-                Add product
-              </div>
+              <div className="text-muted-foreground font-medium">Add product</div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }
