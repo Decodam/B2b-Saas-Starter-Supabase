@@ -61,7 +61,7 @@ export default function Dashboard({
 
   return (
     <SidebarProvider>
-      <AppSidebar role={auth.role || "ORG_WAIT"} variant="floating" />
+      <AppSidebar products={auth.org?.products || []} role={auth.role || "ORG_WAIT"} variant="floating" />
       <SidebarInset
         className="flex flex-col overflow-hidden"
         style={{ height: "calc(100svh - 16px)" }}

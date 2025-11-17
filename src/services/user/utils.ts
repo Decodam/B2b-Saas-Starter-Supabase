@@ -9,6 +9,7 @@ import type {
   Membership,
   OrgRole,
   Organization,
+  OrgProduct,
 } from "@/types/supa.types";
 
 export async function getUser(
@@ -23,9 +24,7 @@ export async function getUser(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/auth");
-  }
+  if (!user) redirect("/auth");
 
   // 2) PROFILE
   const { data: rawProfile } = await supabase
@@ -34,12 +33,12 @@ export async function getUser(
     .eq("id", user.id)
     .single<Profile>();
 
-  // redirect to onboarding when needed (unless explicitly disabled)
+  // onboarding redirect
   if (rawProfile && rawProfile.onboarded === false && !doNotRedirectToOnboarding) {
     redirect("/onboarding");
   }
 
-  // 3) ORG MEMBERSHIP
+  // 3) ORG MEMBERSHIP + ORG
   const { data: orgMember } = await supabase
     .from("organization_members")
     .select("role, organizations:org_id(*)")
@@ -47,106 +46,90 @@ export async function getUser(
     .maybeSingle<Membership>();
 
   // ---------------------------
-  // 4) Generate signed URLs
+  // 4) Avatar Signed URL
   // ---------------------------
-
-  // helper to normalize path from URL or raw path
-  const stripBucketPrefix = (value: string | null, bucket: string): string | null => {
-    if (!value) return null;
-
-    // if it's a full URL, grab the part after /{bucket}/
+  const stripPath = (url: string | null, bucket: string): string | null => {
+    if (!url) return null;
     const marker = `/${bucket}/`;
-    const idx = value.indexOf(marker);
-
-    if (idx !== -1) {
-      return value.slice(idx + marker.length);
-    }
-
-    // otherwise assume it's already an object path
-    return value;
+    const idx = url.indexOf(marker);
+    return idx >= 0 ? url.slice(idx + marker.length) : url;
   };
 
-  // avatar signed URL
   let avatar_signed_url: string | null = null;
 
   if (rawProfile?.avatar_url) {
-    const objectPath = stripBucketPrefix(rawProfile.avatar_url, "avatars");
+    const objectPath = stripPath(rawProfile.avatar_url, "avatars");
     if (objectPath) {
-      const { data: signedAvatar, error: avatarErr } =
-        await supabase.storage.from("avatars").createSignedUrl(objectPath, 60 * 60); // 1 hour
-
-      if (!avatarErr) {
-        avatar_signed_url = signedAvatar?.signedUrl ?? null;
-      } else {
-        console.error("Avatar signed URL error:", avatarErr);
-      }
+      const { data } = await supabase.storage
+        .from("avatars")
+        .createSignedUrl(objectPath, 3600);
+      avatar_signed_url = data?.signedUrl ?? null;
     }
   }
 
-  // org logo signed URL
-  let orgWithSigned: Organization | null = null;
+  // ---------------------------
+  // 5) ORG Logo Signed URL + Products
+  // ---------------------------
+  let orgWithEnhancements: Organization | null = null;
 
   if (orgMember?.organizations) {
     const org = orgMember.organizations;
 
+    // logo signed URL
     let logo_signed_url: string | null = null;
-
     if (org.org_logo_url) {
-      const objectPath = stripBucketPrefix(org.org_logo_url, "org-logos");
+      const objectPath = stripPath(org.org_logo_url, "org-logos");
       if (objectPath) {
-        const { data: signedLogo, error: logoErr } =
-          await supabase.storage.from("org-logos").createSignedUrl(
-            objectPath,
-            60 * 60
-          );
-
-        if (!logoErr) {
-          logo_signed_url = signedLogo?.signedUrl ?? null;
-        } else {
-          console.error("Org logo signed URL error:", logoErr);
-        }
+        const { data } = await supabase.storage
+          .from("org-logos")
+          .createSignedUrl(objectPath, 3600);
+        logo_signed_url = data?.signedUrl ?? null;
       }
     }
 
-    orgWithSigned = {
+    // PRODUCTS
+    const { data: products } = await supabase
+      .from("products")
+      .select("*")
+      .eq("org_id", org.id)
+      .returns<OrgProduct[]>();
+
+    orgWithEnhancements = {
       ...org,
       logo_signed_url,
+      products: products ?? [],
     };
   }
 
   // ---------------------------
-  // 5) Final shaped result
+  // 6) Final shaped result
   // ---------------------------
-
   const profile: Profile | null = rawProfile
     ? {
-        ...rawProfile,
-        email: user.email ?? null,
-        avatar_signed_url,
-      }
+      ...rawProfile,
+      email: user.email ?? null,
+      avatar_signed_url,
+    }
     : null;
 
-  const result: FullUser = {
+  return {
     user: {
       id: user.id,
       email: user.email ?? undefined,
     },
     profile,
-    org: orgWithSigned,
+    org: orgWithEnhancements,
     membership: orgMember ?? null,
     role: (orgMember?.role as OrgRole) ?? null,
     onboarded: rawProfile?.onboarded ?? false,
   };
-
-  return result;
 }
 
-
+// ---------------------------
+// LOGOUT
+// ---------------------------
 export async function logout() {
   const supabase = await createSupaServer();
-
-  // invalidate session
   await supabase.auth.signOut();
-
   redirect("/auth");
 }

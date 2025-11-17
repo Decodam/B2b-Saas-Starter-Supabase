@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { ChevronsUpDown, Plus } from "lucide-react"
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,21 +18,35 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { OrgProduct } from "@/types/supa.types"
 
-export function ProductSwitcher({
-  products,
-}: {
-  products: {
-    name: string
-    id: string
-  }[]
-}) {
+export function ProductSwitcher({ products }: { products: OrgProduct[] }) {
   const { isMobile } = useSidebar()
-  const [activeProduct, setActiveProduct] = React.useState(products[0])
 
-  if (!activeProduct) return null
+  // 🛟 SAFE INITIAL STATE (null instead of products[0])
+  const [activeProduct, setActiveProduct] = React.useState<OrgProduct | null>(
+    products?.[0] ?? null
+  )
 
-  // ✨ Extract first letter for fallback
+  // 🔥 If no products → show “Add Product” instead of blowing up
+  if (!products || products.length === 0) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton size="lg" className="justify-start">
+            <Avatar className="h-8 w-8 rounded-lg">
+              <AvatarFallback>
+                <Plus className="h-4 w-4 opacity-70" />
+              </AvatarFallback>
+            </Avatar>
+            <span className="ml-3">Add your first product</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
+  }
+
+  // ✨ Extract first letter
   const getInitial = (name: string) => name.trim().charAt(0).toUpperCase()
 
   return (
@@ -45,15 +58,16 @@ export function ProductSwitcher({
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              {/* Avatar instead of icon */}
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarFallback className="rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  {getInitial(activeProduct.name)}
+                  {getInitial(activeProduct!.product_name)}
                 </AvatarFallback>
               </Avatar>
 
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeProduct.name}</span>
+                <span className="truncate font-medium">
+                  {activeProduct!.product_name}
+                </span>
                 <span className="truncate text-xs">Product</span>
               </div>
 
@@ -62,7 +76,7 @@ export function ProductSwitcher({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="min-w-56 rounded-lg"
             align="start"
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
@@ -73,17 +87,17 @@ export function ProductSwitcher({
 
             {products.map((product, index) => (
               <DropdownMenuItem
-                key={product.name}
+                key={product.id}
                 onClick={() => setActiveProduct(product)}
                 className="gap-2 p-2"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarFallback className="rounded-lg">
-                    {getInitial(product.name)}
+                    {getInitial(product.product_name)}
                   </AvatarFallback>
                 </Avatar>
 
-                {product.name}
+                {product.product_name}
 
                 <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
@@ -97,7 +111,9 @@ export function ProductSwitcher({
                   <Plus className="h-4 w-4 opacity-70" />
                 </AvatarFallback>
               </Avatar>
-              <div className="text-muted-foreground font-medium">Add product</div>
+              <div className="text-muted-foreground font-medium">
+                Add product
+              </div>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

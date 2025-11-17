@@ -27,7 +27,7 @@ export default function WaitlistPage() {
           </EmptyTitle>
 
           <EmptyDescription className="text-base sm:text-lg text-muted-foreground max-w-md mx-auto leading-relaxed">
-            Your team admin has been notified. Sit tight bestie — once they
+            Your team admin has been notified. Please wait — once they
             approve you, you’ll be let in.
           </EmptyDescription>
         </EmptyHeader>

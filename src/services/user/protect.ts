@@ -34,5 +34,7 @@ export async function protect(
   // --- DENY LIST ---
   const isDenied = role ? deny.includes(role) : false;
 
+  console.log("DEBUG: ", user)
+
   return { ...user, restricted: isDenied };
 }
